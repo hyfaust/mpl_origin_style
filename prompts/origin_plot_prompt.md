@@ -1,7 +1,12 @@
 # Origin Classic 风格 Matplotlib AI 提示词
 
-把下面整段连同数据、图型和版式要求发给 AI。项目根目录下的 `origin_style.py` 与
-`origin.mplstyle` 是提示词的配套实现。
+把下面整段连同数据、图型和版式要求发给 AI。项目根目录下的 `origin_style.py`、
+`origin.mplstyle` 与 `palettes/` 是提示词的配套实现。
+
+> 不知道【本次任务】怎么填？完整填写示例见
+> [`example_prompts.md`](example_prompts.md)：覆盖图 A、图 C、图 E、图 G、图 H，
+> 可直接复制后替换成自己的数据与图型。
+> 不确定某个绘图术语或该怎样向 AI 描述调整？见 [`prompts/glossary.md`](glossary.md)。
 
 ## A. 长版｜正式出图
 
@@ -13,8 +18,10 @@
         apply_origin_style, origin_axes, origin_twinx, origin_category_axis,
         origin_colorbar, use_chinese, cn_tick_font, ORIGIN_COLORS, ORIGIN_MARKERS,
         symbol_style, line_with_symbol_gap, compact_layout, label_panels, inner_label,
+        use_palette, PALETTE_NAMES,
     )
     apply_origin_style()
+【参考文件】术语表路径：prompts/glossary.md（不确定某个绘图术语或调整说法时查阅）。
 【坐标系规则】★最重要，逐条满足：
 1. 左轴、下轴 = 真坐标轴：轴线 1.0pt，主刻度朝内 6pt、次刻度 3pt（次刻度长度为
    主刻度的一半），刻度标签只在左/下；主刻度用 MultipleLocator 显式指定，数量 ≤ 8。
@@ -28,6 +35,13 @@
    合并 ax 与 ax2 的 handles/labels 放在同一个无框图例里。
 5. 数据区不留白：axes.xmargin = axes.ymargin = 0，轴端点取整；
    显式设置 xlim/ylim；无网格、无背景色、默认不加总图标题。
+【配色循环】默认 classic（ORIGIN_COLORS：黑、红、蓝、绿、紫、橙、青、藏青、橄榄、栗色）。
+   切换内置方案只用 apply_origin_style(palette='classic'|'colorblind'|'tableau'|'tab10')
+   或 apply_origin_style() 后 use_palette(name)。
+   这些 palette 文件只改 axes.prop_cycle，不改字体/轴线/刻度/符号/导出设置；
+   禁止用 plt.style.use('seaborn-v0_8-colorblind') 等覆盖整套 Origin 样式。
+   用户未指定配色时保持 classic；不要默认使用 tab10。切换后 symbol_style() 与
+   origin_twinx() 仍需显式传入对应颜色。
 【符号】★默认使用彩色实心符号：
 1. 默认 markerfacecolor = markeredgecolor = 曲线颜色（样式已设 mfc/mec='auto'），
    mew=0.8、ms=7.5；三角/菱形视觉偏小，ms 加 1–1.5pt。
@@ -77,8 +91,8 @@
    柱状图实心填充 + 黑描边 0.8pt + 黑色误差棒 capsize=3，类别轴调用 origin_category_axis(ax)；
    拟合图在左上角加白底黑框参数表（Intercept / Slope / Pearson's r / Adj. R-Square）；
    色标用 origin_colorbar()。
-【禁止】seaborn/ggplot 风格、网格、阴影、渐变、tab10 配色、上/右刻度标签、
-   把字号设成 22pt（那是 Origin 未缩放的名义值）、给上/右框线加刻度、
+【禁止】seaborn/ggplot 风格、网格、阴影、渐变、未经要求使用 tab10 等非 classic 配色、
+   上/右刻度标签、把字号设成 22pt（那是 Origin 未缩放的名义值）、给上/右框线加刻度、
    未经要求把默认实心符号改成空心、组合图写子图题、把子图题式编号当默认、位图贴字母。
 【导出】PNG（dpi=300, bbox_inches='tight'）+ PDF（pdf.fonttype=42），最后 plt.close(fig)。
 【本次任务】
@@ -86,6 +100,7 @@
   图型：___
   布局与 figsize：___
   轴范围 / 主刻度间隔：___
+  配色循环：___
   符号外观：___
   面板编号风格 / 位置：___
   标注 / 图例位置：___
@@ -99,7 +114,8 @@ matplotlib 面向对象 API，Origin 经典风格：先 apply_origin_style()；
 左/下是真坐标轴（1.0pt，刻度朝内，主 6pt、次 3pt，次刻度由 origin_axes 自动生成），
 上/右只画框线不画刻度（box 可开关，默认封闭框），无网格；
 细实线 1.2pt + 默认彩色实心符号（填充=边=线色，mew=0.8，ms=7.5；空心等用 symbol_style），
-配色黑红蓝绿紫橙；需要符号断线时用 line_with_symbol_gap；
+默认 classic 配色（apply_origin_style(palette='colorblind'|'tableau'|'tab10') 可切换内置循环，
+禁止用 plt.style.use('seaborn-...') 覆盖其它样式）；需要符号断线时用 line_with_symbol_gap；
 图例无边框，轴标题带单位，Times New Roman + 宋体 11.5pt，margin=0，
 组合图默认不写子图题、用 compact_layout(fig) 收紧上下行间距、
 用 label_panels 标粗体小写 a,b,c…（左上角外侧），
@@ -122,6 +138,8 @@ matplotlib 面向对象 API，Origin 经典风格：先 apply_origin_style()；
 | 两组对照 | “用 `**symbol_style('half', color)`（fillstyle='left'/'right'）” |
 | 符号断线 | “用 `line_with_symbol_gap(ax, x, y, color, ms=...)`，gap≈ms×20%” |
 | 双 Y 轴 | “右轴用 `origin_twinx(ax, color='#FF0000', log=True/False)`” |
+| 配色方案 | “用 `apply_origin_style(palette='colorblind')`（可选 classic/colorblind/tableau/tab10）” |
+| 已加载后换配色 | “用 `use_palette('tableau')`；不要用 `plt.style.use('seaborn-...')` 整体覆盖” |
 | 柱状图类别轴 | “调用 `origin_axes(ax)` 后再调用 `origin_category_axis(ax)`” |
 | 色标 | “用 `origin_colorbar(mappable, fig, ax, label=...)`” |
 | 默认组图/紧凑行距 | “调用 `compact_layout(fig)`，不写子图题，只用左上角编号；上下行间距紧凑” |
@@ -137,6 +155,7 @@ matplotlib 面向对象 API，Origin 经典风格：先 apply_origin_style()；
 - 左/下次刻度是否存在，且长度为主刻度的一半（3pt vs 6pt）
 - 刻度是否朝内，刻度标签是否只在左/下
 - 是否有网格、背景色、阴影残留
+- 配色是否为 classic（除非明确指定其它内置方案）；切换是否通过 `apply_origin_style(palette=...)` / `use_palette()`，未整体覆盖其它样式
 - 默认符号是否为彩色实心（填充=边=线色）；只有要求空心时才是空心
 - 三角/菱形是否加大 1–1.5pt；符号 zorder 是否高于线与误差棒
 - scatter 是否使用 `s=ms**2`；误差棒是否被符号遮挡
@@ -149,3 +168,11 @@ matplotlib 面向对象 API，Origin 经典风格：先 apply_origin_style()；
 - 中文是否正常显示、负号是否正常（`axes.unicode_minus=False`）
 - 轴端点是否取整、数据区是否无多余留白
 - PNG 是否为 300dpi，PDF 文字是否可选中（`pdf.fonttype=42`）
+
+## E. 完整示例提示词
+
+- [`example_prompts.md`](example_prompts.md)：图 A（单轴折线）、图 C（2×2 多面板）、
+  图 E（六种符号外观）、图 G（3+4 不规则组合图）、图 H（四种内置配色循环对比）
+  的完整可复制提示词。
+- [`prompts/glossary.md`](glossary.md)：画布/面板、坐标轴、刻度、符号、配色、字体、导出等术语解释，
+  以及常用调整的中文说法与对应 API 速查表。

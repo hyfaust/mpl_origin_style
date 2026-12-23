@@ -28,6 +28,7 @@ import string
 from pathlib import Path
 
 import matplotlib as mpl
+import matplotlib.style as mstyle
 import numpy as np
 from matplotlib import font_manager
 from matplotlib.colors import to_rgb
@@ -50,6 +51,21 @@ ORIGIN_COLORS = [
 ORIGIN_MARKERS = ["o", "s", "^", "D", "v"]
 
 _STYLE_FILE = Path(__file__).with_name("origin.mplstyle")
+_PALETTE_DIR = Path(__file__).with_name("palettes")
+_PALETTE_FILES = {
+    "classic": _PALETTE_DIR / "classic.mplstyle",
+    "colorblind": _PALETTE_DIR / "colorblind.mplstyle",
+    "tableau": _PALETTE_DIR / "tableau.mplstyle",
+    "tab10": _PALETTE_DIR / "tab10.mplstyle",
+}
+_PALETTE_ALIASES = {
+    "origin": "classic",
+    "origin-classic": "classic",
+    "seaborn-v0_8-colorblind": "colorblind",
+    "seaborn-colorblind": "colorblind",
+    "tableau-colorblind10": "tableau",
+}
+PALETTE_NAMES = tuple(_PALETTE_FILES)
 
 _CHINESE_FONT_FALLBACK = [
     "Times New Roman",
@@ -65,7 +81,9 @@ _CHINESE_FONT_FALLBACK = [
 ]
 
 
-def apply_origin_style(style_file: str | Path | None = None) -> None:
+def apply_origin_style(
+    style_file: str | Path | None = None, palette: str | None = None
+) -> None:
     """Load the bundled ``origin.mplstyle`` into Matplotlib rcParams.
 
     Parameters
@@ -73,9 +91,48 @@ def apply_origin_style(style_file: str | Path | None = None) -> None:
     style_file:
         Optional path to another ``.mplstyle`` file. Defaults to the
         ``origin.mplstyle`` stored next to this module.
+    palette:
+        Optional bundled colour cycle applied after the base style. When
+        omitted, the colour cycle defined by ``style_file`` is kept
+        (``origin.mplstyle`` defaults to ``classic``). See ``PALETTE_NAMES``
+        for valid names.
+
+    Notes
+    -----
+    Palette overlays contain only ``axes.prop_cycle``; fonts, axes, ticks,
+    marker styles and export settings from ``origin.mplstyle`` are preserved.
     """
     path = Path(style_file) if style_file is not None else _STYLE_FILE
-    mpl.style.use(path)
+    mstyle.use(path)
+    if palette is not None:
+        use_palette(palette)
+
+
+def use_palette(name: str = "classic") -> None:
+    """Switch only the active colour cycle to a bundled palette.
+
+    The palette is loaded from ``palettes/<name>.mplstyle``, which contains
+    only ``axes.prop_cycle``; other Origin style settings remain untouched.
+    Call this after ``apply_origin_style()`` or pass ``palette=name`` to
+    ``apply_origin_style``.
+
+    Parameters
+    ----------
+    name:
+        ``"classic"`` (default Origin 10-colour cycle), ``"colorblind"``
+        (seaborn-v0_8-colorblind, 6 colours), ``"tableau"``
+        (tableau-colorblind10, 10 colours), or ``"tab10"`` (optional
+        Matplotlib cycle, not an Origin-style default).
+    """
+    key = _PALETTE_ALIASES.get(name, name)
+    try:
+        path = _PALETTE_FILES[key]
+    except KeyError:
+        valid = ", ".join(PALETTE_NAMES)
+        raise ValueError(
+            f"Unknown palette {name!r}; expected one of: {valid}"
+        ) from None
+    mstyle.use(path)
 
 
 def use_chinese(single_font: bool = False) -> None:

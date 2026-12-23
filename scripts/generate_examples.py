@@ -13,6 +13,7 @@ EXAMPLES = [
     "fig_e_symbol_styles.py",
     "fig_f_symbol_gap.py",
     "fig_g_composite_panels.py",
+    "fig_h_palettes.py",
 ]
 
 

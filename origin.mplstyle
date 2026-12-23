@@ -42,6 +42,8 @@ axes.xmargin: 0.0
 axes.ymargin: 0.0
 axes.autolimit_mode: round_numbers
 axes.formatter.useoffset: False
+# Default: Origin classic cycle. Extra cycles live in palettes/*.mplstyle and
+# are switched with apply_origin_style(palette=...) or use_palette().
 # Hex colours omit the leading '#' because '#' starts a comment in mplstyle.
 axes.prop_cycle: cycler('color', ['000000', 'FF0000', '0000FF', '008000', '800080', 'FF8000', '008080', '000080', '808000', '800000'])
 

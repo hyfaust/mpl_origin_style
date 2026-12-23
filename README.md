@@ -8,9 +8,12 @@
   - 实心/空心/黑边/白边/半填充/浅填充符号：`symbol_style`
   - Origin 的 Gap to Symbol：`line_with_symbol_gap`
   - 组合图面板编号与布局：`label_panels`、`inner_label`、`compact_layout`
+  - 配色循环：`apply_origin_style(palette=...)`、`use_palette()`，内置 `classic` / `colorblind` / `tableau` / `tab10`
   - 中文字体：`use_chinese`、`cn_tick_font`
 - **`prompts/origin_plot_prompt.md`**：面向 AI 的长版/短版提示词与一句话开关
-- **`examples/` + `figures/`**：七张示例图及其可运行源码（PNG + PDF）
+- **`prompts/example_prompts.md`**：对应图 A/C/E/G/H 的完整可复制绘图提示词示例
+- **`prompts/glossary.md`**：绘图术语表，解释图形元素、参数名与对 AI 的调整用语
+- **`examples/` + `figures/`**：十一张示例图及其可运行源码（PNG + PDF），含四种配色方案示例图
 
 核心原则：
 
@@ -29,7 +32,7 @@
 | 字号 | 正文 `11.5pt`，轴标题 `12.5pt`，刻度 `11pt`，图例 `11pt` |
 | 线条与符号 | 细实线 `1.2pt`；默认彩色实心符号 `mfc='auto'`、`mec='auto'`、`mew=0.8`、`ms=7.5`；`symbol_style()` 可切换 6 种外观 |
 | 符号断线 | `line_with_symbol_gap()` 复刻 Origin 的 Gap to Symbol（线在符号周围断开） |
-| 配色 | Origin 经典调色板：黑、红、蓝、绿、紫、橙…… |
+| 配色 | 默认 Origin 经典 10 色；`colorblind`、`tableau`、`tab10` 为可选内置循环，切换只改 `axes.prop_cycle` |
 | 图例 | 无边框，贴角落，`handlelength=2.4` |
 | 面板编号 | 默认组图：`label_panels()` 写左上角外侧粗体无衬线 `a, b, c…` + `compact_layout()` 紧凑行距；`inner_label()` 写面板内 `i, ii, iii`；子图题式编号为可选项 |
 | 画布与导出 | 无网格、白底；PNG `300dpi` + PDF（TrueType 嵌入，文字可选） |
@@ -39,11 +42,18 @@
 ```text
 mpl_origin_style/
 ├── origin.mplstyle              # 声明式 Matplotlib 样式
+├── palettes/                    # 可选配色循环（仅 axes.prop_cycle）
+│   ├── classic.mplstyle         # Origin 经典（默认）
+│   ├── colorblind.mplstyle      # 色觉友好 6 色
+│   ├── tableau.mplstyle         # 色觉友好 10 色
+│   └── tab10.mplstyle           # Matplotlib tab10（可选，非默认）
 ├── origin_style.py              # 可复用辅助函数与常量
 ├── requirements.txt
 ├── README.md
 ├── prompts/
-│   └── origin_plot_prompt.md    # AI 提示词模板
+│   ├── origin_plot_prompt.md    # AI 提示词模板
+│   ├── example_prompts.md       # 对应图 A/C/E/G/H 的完整提示词示例
+│   └── glossary.md              # 绘图术语表与调整用语速查
 ├── examples/
 │   ├── fig_a_line.py            # 单轴折线图
 │   ├── fig_b_box_modes.py       # 三种框线模式对比
@@ -51,7 +61,8 @@ mpl_origin_style/
 │   ├── fig_d_chinese.py         # 中文标签图
 │   ├── fig_e_symbol_styles.py   # 六种符号外观对比
 │   ├── fig_f_symbol_gap.py      # 默认连线 vs Origin 符号断线
-│   └── fig_g_composite_panels.py# 3+4 不规则组合图（a-g 面板编号）
+│   ├── fig_g_composite_panels.py# 3+4 不规则组合图（a-g 面板编号）
+│   └── fig_h_palettes.py        # 四种内置配色方案示例（输出 4 张图）
 ├── scripts/
 │   └── generate_examples.py     # 一键重新渲染全部示例
 └── figures/
@@ -61,7 +72,11 @@ mpl_origin_style/
     ├── fig_d_chinese.{png,pdf}
     ├── fig_e_symbol_styles.{png,pdf}
     ├── fig_f_symbol_gap.{png,pdf}
-    └── fig_g_composite_panels.{png,pdf}
+    ├── fig_g_composite_panels.{png,pdf}
+    ├── fig_h_palette_classic.{png,pdf}
+    ├── fig_h_palette_colorblind.{png,pdf}
+    ├── fig_h_palette_tableau.{png,pdf}
+    └── fig_h_palette_tab10.{png,pdf}
 ```
 
 ## 安装与字体
@@ -134,7 +149,26 @@ ax.plot(x, y, "-o", color=ORIGIN_COLORS[2], **kw)
 
 `apply_origin_style()` 是显式调用，`import origin_style` 不会隐式污染 rcParams。
 
-### 2. 直接加载 `.mplstyle`
+### 2. 切换内置配色循环
+
+默认仍是 Origin 经典配色。切换时只覆盖 `axes.prop_cycle`，不会改动字体、轴线、刻度、
+符号或导出设置：
+
+```python
+from origin_style import apply_origin_style, use_palette
+
+apply_origin_style(palette="colorblind")   # classic / colorblind / tableau / tab10
+
+# 已经加载样式后也可随时切换：
+use_palette("tableau")
+use_palette("classic")                     # 恢复默认
+```
+
+不要用 `plt.style.use("seaborn-v0_8-colorblind")` 覆盖已加载的 Origin 样式；它会把字体、
+网格、坐标轴等其它 rcParams 一起改掉。内置调色板定义在 `palettes/*.mplstyle` 中，
+每个文件只包含 `axes.prop_cycle`。
+
+### 3. 直接加载 `.mplstyle`
 
 ```python
 import matplotlib.pyplot as plt
@@ -381,7 +415,7 @@ fig.savefig("composite.pdf")
 | 线条与符号 | `lines.linewidth`、`lines.markersize`、`lines.markerfacecolor`、`lines.markeredgecolor`、`lines.markeredgewidth`、`scatter.edgecolors`、`errorbar.capsize` | 1.2pt 细线；默认彩色实心符号 `ms=7.5`、`mew=0.8`；误差棒 cap 3 |
 | 图例 | `legend.frameon`、`legend.handlelength`、`legend.labelspacing`、`legend.borderaxespad` | 无边框、紧凑、贴角落 |
 | 画布/导出 | `figure.dpi`、`savefig.dpi`、`savefig.bbox`、`savefig.pad_inches`、`pdf.fonttype`、`ps.fonttype` | 300dpi、tight 裁切、TrueType 嵌入 |
-| 颜色循环 | `axes.prop_cycle` | Origin 10 色循环 |
+| 颜色循环 | `axes.prop_cycle` | 默认 Origin 经典 10 色；`palettes/*.mplstyle` 提供 `colorblind` / `tableau` / `tab10` 可选循环 |
 
 > `origin.mplstyle` 中 `axes.prop_cycle` 的十六进制颜色省略了前导 `#`
 > （写成 `'000000'` 而不是 `'#000000'`），因为 `#` 在 mplstyle 文件中会开启注释。
@@ -389,14 +423,44 @@ fig.savefig("composite.pdf")
 
 ## `origin_style.py` API
 
-### `apply_origin_style(style_file=None)`
+### `apply_origin_style(style_file=None, palette=None)`
 
 加载内置 `origin.mplstyle`（或指定的 `.mplstyle` 路径）到全局 rcParams。
+`palette` 可选，在基础样式之后叠加对应的配色循环；省略时保留 `style_file` 自带的颜色循环
+（内置 `origin.mplstyle` 默认是 `classic`）。
 
 ```python
 apply_origin_style()
 apply_origin_style("my_origin_variant.mplstyle")
+apply_origin_style(palette="colorblind")
 ```
+
+### `use_palette(name='classic')`
+
+只切换 `axes.prop_cycle`，不改其它 rcParams；可在 `apply_origin_style()` 之后随时调用。
+调色板文件在 `palettes/<name>.mplstyle`，每个文件仅包含 `axes.prop_cycle`。
+
+| 名称 | 来源 | 色数 | 说明 |
+|---|---|---|---|
+| `classic`（默认） | Origin 经典 | 10 | 黑、红、蓝、绿、紫、橙、青、藏青、橄榄、栗色 |
+| `colorblind` | `seaborn-v0_8-colorblind` | 6 | 色觉友好 |
+| `tableau` | `tableau-colorblind10` | 10 | 色觉友好，色阶更多 |
+| `tab10` | Matplotlib `tab10` | 10 | 通用备选；非 Origin 默认，仅明确需要时使用 |
+
+支持别名：`origin` / `origin-classic` → `classic`，`seaborn-v0_8-colorblind` →
+`colorblind`，`tableau-colorblind10` → `tableau`。
+
+```python
+from origin_style import apply_origin_style, use_palette
+
+apply_origin_style(palette="colorblind")
+use_palette("tableau")
+use_palette("classic")
+```
+
+> `symbol_style(..., color=...)` 与 `origin_twinx(..., color=...)` 的默认颜色是固定的，
+> 切换配色循环后仍需显式传入对应颜色；`ax.plot(...)` 未指定颜色时会自动跟随
+> `axes.prop_cycle`，并且 `lines.markerfacecolor/edgecolor: auto` 会让符号同步跟随线色。
 
 ### `origin_axes(ax, nminor=2, box=True, opposite_ticks=False)`
 
@@ -501,6 +565,7 @@ cb = origin_colorbar(mesh, fig, ax=ax, label="Intensity (a.u.)")
 - `ORIGIN_COLORS = ['#000000', '#FF0000', '#0000FF', '#008000', '#800080',
   '#FF8000', '#008080', '#000080', '#808000', '#800000']`
 - `ORIGIN_MARKERS = ['o', 's', '^', 'D', 'v']`
+- `PALETTE_NAMES = ('classic', 'colorblind', 'tableau', 'tab10')`
 
 ## 示例图
 
@@ -520,6 +585,7 @@ python examples/fig_d_chinese.py
 python examples/fig_e_symbol_styles.py
 python examples/fig_f_symbol_gap.py
 python examples/fig_g_composite_panels.py
+python examples/fig_h_palettes.py
 ```
 
 ### 图 A｜单轴折线图
@@ -579,6 +645,32 @@ python examples/fig_g_composite_panels.py
 
 ![图 G：3+4 组合图](figures/fig_g_composite_panels.png)
 
+### 图 H｜四种内置配色方案对比
+
+同一组数据分别使用四种内置配色循环渲染，每个配色各一张图：
+
+- **(a)** 6 条带实心符号的折线，展示线色、符号色与图例循环
+- **(b)** 当前循环全部颜色的柱状色块，柱内标注对应十六进制色值
+
+四张图由 `examples/fig_h_palettes.py` 一次生成，切换方式见
+`apply_origin_style(palette=...)` / `use_palette()`。
+
+#### `classic`（默认，10 色，Origin 经典）
+
+![图 H-1：classic 配色示例](figures/fig_h_palette_classic.png)
+
+#### `colorblind`（6 色，`seaborn-v0_8-colorblind`）
+
+![图 H-2：colorblind 配色示例](figures/fig_h_palette_colorblind.png)
+
+#### `tableau`（10 色，`tableau-colorblind10`）
+
+![图 H-3：tableau 配色示例](figures/fig_h_palette_tableau.png)
+
+#### `tab10`（10 色，Matplotlib `tab10`，可选非默认）
+
+![图 H-4：tab10 配色示例](figures/fig_h_palette_tab10.png)
+
 ## AI 提示词
 
 完整模板见 [`prompts/origin_plot_prompt.md`](prompts/origin_plot_prompt.md)，包含：
@@ -588,8 +680,12 @@ python examples/fig_g_composite_panels.py
 - **一句话开关**：开放框、四边刻度、实心/空心/黑边/白边/半填充、符号断线、双 Y 轴、类别轴、色标、面板编号风格与位置
 - **通用验收清单**
 
-使用方式：把长版提示词复制给 AI，并填写末尾的“数据 / 图型 / 布局 / 轴范围 / 标注”，
-同时把项目中的 `origin_style.py` 与 `origin.mplstyle` 提供给 AI 即可。
+完整填写示例见 [`prompts/example_prompts.md`](prompts/example_prompts.md)：按本项目的
+图 A、图 C、图 E、图 G、图 H 分别给出了可直接复制修改的长版提示词。
+绘图术语与调整用语速查见 [`prompts/glossary.md`](prompts/glossary.md)。
+
+使用方式：把长版提示词复制给 AI，并填写末尾的“数据 / 图型 / 布局 / 轴范围 / 标注 / 配色循环”，
+同时把项目中的 `origin_style.py`、`origin.mplstyle` 与 `palettes/` 提供给 AI 即可。
 
 ## 中英文混排与常见问题
 
@@ -642,6 +738,10 @@ Matplotlib 对**包含 `$...$` 的整个字符串**走 mathtext 排版；mathtex
 ### 8. 轴范围有留白或刻度数量过多
 
 rcParams 已将 `axes.xmargin` / `axes.ymargin` 设为 `0`，但示例图仍显式设置 `xlim/ylim`。
+注意 `ax.margins(x=0.05, y=0.05)` 默认 `tight=True`，会按数据区间精确加 5% 余量，
+**不会**向主刻度取整；若希望加余量后再向主刻度取整，使用
+`ax.margins(x=0.05, y=0.05, tight=False)`（此时 `axes.autolimit_mode: round_numbers` 生效）。
+显式 `set_xlim` / `set_ylim` 会关闭该轴 autoscale，之后的 `margins()` 不再改变它。
 主刻度请用 `MultipleLocator` 显式指定，数量控制在 8 个以内；先设定位器与范围，再调用
 `origin_axes(ax)`。
 
@@ -679,6 +779,13 @@ rcParams 已将 `axes.xmargin` / `axes.ymargin` 设为 `0`，但示例图仍显�
 - `label_panels` 只传入主面板 Axes；不要把 colorbar、inset、twin Axes 传进去。
 - 外侧编号默认 `dx=-30pt, dy=4pt`，面板密集时可用 `dx`/`dy` 微调或改 `loc='corner'`。
 
+### 14. 切换配色循环时其它样式被一起改掉
+
+不要用 `plt.style.use("seaborn-v0_8-colorblind")` 覆盖已加载的 Origin 样式。使用
+`apply_origin_style(palette="colorblind")` 或 `use_palette("colorblind")`；palette 文件只含
+`axes.prop_cycle`，不会改动字体、轴线、刻度、符号与导出设置。切换后如使用
+`symbol_style` 或 `origin_twinx`，记得显式传入对应颜色，不要依赖它们的固定默认色。
+
 ## 验收清单
 
 - [ ] 上/右只有与轴线同宽同色的框线，默认无刻度、无标签
@@ -695,6 +802,7 @@ rcParams 已将 `axes.xmargin` / `axes.ymargin` 设为 `0`，但示例图仍显�
 - [ ] 子图题式编号（`set_title` / `loc='title'`）仅在明确要求时使用
 - [ ] 面板内编号 `i, ii, iii` 使用 `inner_label()`；参数文字用 `ax.text(..., transform=ax.transAxes)`
 - [ ] 图例无边框、贴角落，不遮挡数据
+- [ ] 默认配色循环为 `classic`；如切换，使用 `apply_origin_style(palette=...)` / `use_palette()`，未整体覆盖其它样式
 - [ ] 中英文混排正常显示，中文没有方框
 - [ ] PNG 为 300dpi，PDF 文字可选中
 - [ ] 双 Y 轴时右侧为染色真轴且带刻度，顶边仍为黑框线

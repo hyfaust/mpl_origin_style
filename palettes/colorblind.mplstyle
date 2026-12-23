@@ -1,0 +1,4 @@
+# Colour-blind-friendly 6-colour cycle (same as Matplotlib
+# seaborn-v0_8-colorblind). Leading '#' is omitted because '#' starts a
+# comment in .mplstyle files.
+axes.prop_cycle: cycler('color', ['0072B2', '009E73', 'D55E00', 'CC79A7', 'F0E442', '56B4E9'])
