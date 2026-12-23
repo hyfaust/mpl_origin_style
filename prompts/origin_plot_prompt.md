@@ -7,8 +7,10 @@
 > [`example_prompts.md`](example_prompts.md)：覆盖图 A、图 C、图 E、图 G、图 H，
 > 可直接复制后替换成自己的数据与图型。
 > 不确定某个绘图术语或该怎样向 AI 描述调整？见 [`prompts/glossary.md`](glossary.md)。
-> 使用 OMP 时可直接调用项目 Skill `/skill:mplstyle-plot`，通过 `ask` 表单选择参数，
-> 无需手动填写下面的长提示词。
+> 使用支持 Agent Skills 的工具时，可将项目内的 `skills/mplstyle-plot/` 整个目录复制到
+> 工具的 skills 根目录（或由工具直接加载该目录）：Skill 已自包含 `origin_style.py`、
+> `origin.mplstyle`、`palettes/` 与参考文件，只需迁移这个目录，无需移动完整项目。
+> 调用时由宿主提供交互式提问/表单能力收集参数；没有表单能力时使用精简文本选项或默认值。
 
 ## A. 长版｜正式出图
 

@@ -13,7 +13,7 @@
 - **`prompts/origin_plot_prompt.md`**：面向 AI 的长版/短版提示词与一句话开关
 - **`prompts/example_prompts.md`**：对应图 A/C/E/G/H 的完整可复制绘图提示词示例
 - **`prompts/glossary.md`**：绘图术语表，解释图形元素、参数名与对 AI 的调整用语
-- **`.omp/skills/mplstyle-plot/`**：OMP 交互式绘图 Skill，通过 `ask` 表单询问参数（提供选项、预选默认值）并生成/运行脚本
+- **`skills/mplstyle-plot/`**：可独立迁移的通用 Agent Skill，已打包运行所需的 `origin_style.py`、`origin.mplstyle`、`palettes/`、`examples/` 与 `references/`
 - **`examples/` + `figures/`**：十一张示例图及其可运行源码（PNG + PDF），含四种配色方案示例图
 
 核心原则：
@@ -55,9 +55,17 @@ mpl_origin_style/
 │   ├── origin_plot_prompt.md    # AI 提示词模板
 │   ├── example_prompts.md       # 对应图 A/C/E/G/H 的完整提示词示例
 │   └── glossary.md              # 绘图术语表与调整用语速查
-├── .omp/skills/mplstyle-plot/   # 交互式绘图 Skill（OMP 自动发现）
-│   ├── SKILL.md                 # ask 表单、参数默认值与工作流
-│   └── references/recipes.md    # 数据加载与各图型代码配方
+├── skills/mplstyle-plot/        # 可独立迁移的通用交互式绘图 Skill
+│   ├── SKILL.md                 # 工作流、参数默认值与相对路径约定
+│   ├── origin_style.py          # 随 skill 打包的辅助函数
+│   ├── origin.mplstyle          # 随 skill 打包的基础样式
+│   ├── palettes/                # 随 skill 打包的可选配色循环
+│   ├── examples/                # 随 skill 打包的参考脚本
+│   ├── references/
+│   │   ├── parameter-form.md    # 参数定义、默认值与通用提问/文本回退
+│   │   ├── recipes.md           # 数据加载与各图型代码配方
+│   │   └── glossary.md          # 术语与调整用语速查
+│   └── requirements.txt
 ├── examples/
 │   ├── fig_a_line.py            # 单轴折线图
 │   ├── fig_b_box_modes.py       # 三种框线模式对比
@@ -68,7 +76,8 @@ mpl_origin_style/
 │   ├── fig_g_composite_panels.py# 3+4 不规则组合图（a-g 面板编号）
 │   └── fig_h_palettes.py        # 四种内置配色方案示例（输出 4 张图）
 ├── scripts/
-│   └── generate_examples.py     # 一键重新渲染全部示例
+│   ├── generate_examples.py     # 一键重新渲染全部示例
+│   └── sync_skill_bundle.py     # 同步根目录运行文件到 skills/mplstyle-plot/
 └── figures/
     ├── fig_a_line.{png,pdf}
     ├── fig_b_box_modes.{png,pdf}
@@ -675,21 +684,40 @@ python examples/fig_h_palettes.py
 
 ![图 H-4：tab10 配色示例](figures/fig_h_palette_tab10.png)
 
-## 交互式 Skill（OMP）
+## 通用交互式 Skill
 
-项目内置 OMP Skill：`.omp/skills/mplstyle-plot/SKILL.md`。它不要求用户手写长提示词，
-而是先用 `ask` 表单收集绘图参数（每项提供选择并预选默认值），再生成并运行独立的
-`origin_style` 脚本，最后读取生成的 PNG 检查效果。
+项目内置可独立迁移的 Agent Skill：`skills/mplstyle-plot/`。它不要求用户手写长提示词，
+而是先通过宿主提供的提问/表单能力收集绘图参数（每项提供选项并标注、预选默认值），再生成
+并运行独立的 `origin_style` 脚本，最后读取生成的 PNG 检查效果。
 
-在项目目录启动 OMP 后调用：
+**Skill 目录已自包含运行所需文件**：`origin_style.py`、`origin.mplstyle`、
+`palettes/`、`examples/`、`references/` 和 `requirements.txt` 都在 `mplstyle-plot/` 内。
+迁移时只需要复制整个 `mplstyle-plot/` 目录到目标 AI 工具的 skills 根目录，不需要移动
+完整项目目录，也不需要把 `origin_style.py` 复制到用户工作目录。
 
 ```text
-/skill:mplstyle-plot
-/skill:mplstyle-plot 用 colorblind 配色画一张折线图
-/skill:mplstyle-plot 修改 examples/fig_a_line.py，符号改成空心
+<skills-root>/mplstyle-plot/
+├── SKILL.md
+├── origin_style.py
+├── origin.mplstyle
+├── palettes/
+├── examples/
+├── references/
+└── requirements.txt
 ```
 
-默认值（表单已预选，直接提交即可）：
+安装位置示例：
+
+- Claude Code：项目级 `.claude/skills/mplstyle-plot/` 或用户级 `~/.claude/skills/mplstyle-plot/`
+- OMP：`.omp/skills/mplstyle-plot/`，或使用 `--skill skills/mplstyle-plot`
+- 其它支持 Agent Skills 的工具：按工具文档指定的 skills 根目录放置
+
+触发方式取决于宿主：自动匹配 skill 描述、输入 `/mplstyle-plot` / `/skill:mplstyle-plot`，
+或直接说“用 mplstyle-plot 画一张折线图”。Skill 会读取 `references/parameter-form.md`，
+优先使用宿主的交互式提问/表单能力；没有结构化表单时使用精简文本选项，不能交互时按默认值
+继续。
+
+默认值（直接提交即可）：
 
 - 数据：内置示例数据
 - 图型：折线图 + 符号
@@ -698,10 +726,11 @@ python examples/fig_h_palettes.py
 - 符号：`solid` 彩色实心；连线：连续连线
 - 标签：英文 Times 系列字体
 - 面板编号：单图无编号，组合图默认 `nature` 左上角编号
-- 输出：`examples/generated/` 脚本 + `figures/generated/` 下的 300dpi PNG 与 PDF
+- 输出：当前工作目录 `mplstyle_output/` 下的脚本与 300dpi PNG / PDF
 
-如果使用其它 agent 或全局 OMP，可将整个 `mplstyle-plot/` 目录复制到
-`~/.omp/agent/skills/`，或用 `--skill .omp/skills/mplstyle-plot` 加载。
+仓库根目录的 `origin_style.py`、`origin.mplstyle`、`palettes/`、`examples/` 与
+`prompts/glossary.md` 是源文件；修改后运行 `python scripts/sync_skill_bundle.py`
+同步到 `skills/mplstyle-plot/`。
 
 ## AI 提示词
 

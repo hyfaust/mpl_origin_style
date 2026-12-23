@@ -1,12 +1,14 @@
 # Plotting recipes for mplstyle-plot
 
-Read this file before generating a new plotting script. Prefer the project examples as
-reference implementations; these snippets show the required structure and defaults.
+Read this file before generating a new plotting script. All referenced runtime files are
+bundled inside this skill directory; the user's working directory does not need to contain
+the original project.
 
 ## Skeleton
 
-Scripts are written to `<root>/examples/generated/<file_stem>.py`; the project root is
-three levels up (or detected by walking up to `origin_style.py`).
+The generated script is saved to `<cwd>/<output_dir>/<file_stem>.py` and images are saved
+next to it. Replace `<absolute skill directory>` with the directory containing this skill's
+`SKILL.md`.
 
 ```python
 from pathlib import Path
@@ -21,14 +23,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import MultipleLocator
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+SKILL_DIR = Path(r"<absolute skill directory>")
+if str(SKILL_DIR) not in sys.path:
+    sys.path.insert(0, str(SKILL_DIR))
 
 from origin_style import (  # noqa: E402
     apply_origin_style,
     compact_layout,
     label_panels,
+    line_with_symbol_gap,
     origin_axes,
     origin_category_axis,
     origin_twinx,
@@ -37,7 +40,7 @@ from origin_style import (  # noqa: E402
 )
 
 PALETTE = "classic"       # classic | colorblind | tableau | tab10
-OUTPUT_DIR = ROOT / "figures" / "generated"
+OUTPUT_DIR = Path(__file__).resolve().parent
 FILE_STEM = "origin_plot"
 EXPORT = "both"           # both | png | pdf
 
@@ -50,8 +53,8 @@ COLORS = list(mpl.rcParams["axes.prop_cycle"].by_key()["color"])
 
 ## Axis limits, major ticks, margins
 
-Keep data-area margins at zero by default; pick a nice major interval and round the
-limits to it so there is no awkward whitespace.
+Keep data-area margins at zero by default; pick a nice major interval and round the limits
+to it so there is no awkward whitespace.
 
 ```python
 def nice_step(span, target=6):
@@ -197,7 +200,7 @@ Dependencies are only `matplotlib` and `numpy`; prefer standard library `csv`/`j
 - JSON: accept arrays of records (`[{"x": 1, "y": 2}, ...]`) or a dict of arrays
   (`{"x": [...], "y": [...]}` or `{"x": [...], "A": [...], "B": [...]}`).
 - Inline data: parse CSV/TSV text with headers or JSON. If parsing fails, show the error
-  and ask via `ask`; never invent data.
+  and ask using the host's question mechanism; never invent data.
 - `legend_labels` provided by the user overrides file columns; keep the order aligned with
   the series.
 
@@ -217,9 +220,10 @@ if EXPORT in ("both", "png"):
 if EXPORT in ("both", "pdf"):
     fig.savefig(OUTPUT_DIR / f"{FILE_STEM}.pdf", bbox_inches="tight")
 plt.close(fig)
+print(OUTPUT_DIR / f"{FILE_STEM}.png")
 ```
 
-After running the script, open the PNG with `read` and check:
+After running the script, open the PNG with the host's image viewer/read tool and check:
 
 - top/right only frame lines (no ticks/labels);
 - left/bottom inward major `6pt` + minor `3pt` ticks;
