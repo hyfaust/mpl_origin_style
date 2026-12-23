@@ -13,6 +13,7 @@
 - **`prompts/origin_plot_prompt.md`**：面向 AI 的长版/短版提示词与一句话开关
 - **`prompts/example_prompts.md`**：对应图 A/C/E/G/H 的完整可复制绘图提示词示例
 - **`prompts/glossary.md`**：绘图术语表，解释图形元素、参数名与对 AI 的调整用语
+- **`.omp/skills/mplstyle-plot/`**：OMP 交互式绘图 Skill，通过 `ask` 表单询问参数（提供选项、预选默认值）并生成/运行脚本
 - **`examples/` + `figures/`**：十一张示例图及其可运行源码（PNG + PDF），含四种配色方案示例图
 
 核心原则：
@@ -54,6 +55,9 @@ mpl_origin_style/
 │   ├── origin_plot_prompt.md    # AI 提示词模板
 │   ├── example_prompts.md       # 对应图 A/C/E/G/H 的完整提示词示例
 │   └── glossary.md              # 绘图术语表与调整用语速查
+├── .omp/skills/mplstyle-plot/   # 交互式绘图 Skill（OMP 自动发现）
+│   ├── SKILL.md                 # ask 表单、参数默认值与工作流
+│   └── references/recipes.md    # 数据加载与各图型代码配方
 ├── examples/
 │   ├── fig_a_line.py            # 单轴折线图
 │   ├── fig_b_box_modes.py       # 三种框线模式对比
@@ -670,6 +674,34 @@ python examples/fig_h_palettes.py
 #### `tab10`（10 色，Matplotlib `tab10`，可选非默认）
 
 ![图 H-4：tab10 配色示例](figures/fig_h_palette_tab10.png)
+
+## 交互式 Skill（OMP）
+
+项目内置 OMP Skill：`.omp/skills/mplstyle-plot/SKILL.md`。它不要求用户手写长提示词，
+而是先用 `ask` 表单收集绘图参数（每项提供选择并预选默认值），再生成并运行独立的
+`origin_style` 脚本，最后读取生成的 PNG 检查效果。
+
+在项目目录启动 OMP 后调用：
+
+```text
+/skill:mplstyle-plot
+/skill:mplstyle-plot 用 colorblind 配色画一张折线图
+/skill:mplstyle-plot 修改 examples/fig_a_line.py，符号改成空心
+```
+
+默认值（表单已预选，直接提交即可）：
+
+- 数据：内置示例数据
+- 图型：折线图 + 符号
+- 配色：`classic`
+- 框线：封闭框（上/右仅框线、无刻度）
+- 符号：`solid` 彩色实心；连线：连续连线
+- 标签：英文 Times 系列字体
+- 面板编号：单图无编号，组合图默认 `nature` 左上角编号
+- 输出：`examples/generated/` 脚本 + `figures/generated/` 下的 300dpi PNG 与 PDF
+
+如果使用其它 agent 或全局 OMP，可将整个 `mplstyle-plot/` 目录复制到
+`~/.omp/agent/skills/`，或用 `--skill .omp/skills/mplstyle-plot` 加载。
 
 ## AI 提示词
 

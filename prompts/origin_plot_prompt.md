@@ -7,6 +7,8 @@
 > [`example_prompts.md`](example_prompts.md)：覆盖图 A、图 C、图 E、图 G、图 H，
 > 可直接复制后替换成自己的数据与图型。
 > 不确定某个绘图术语或该怎样向 AI 描述调整？见 [`prompts/glossary.md`](glossary.md)。
+> 使用 OMP 时可直接调用项目 Skill `/skill:mplstyle-plot`，通过 `ask` 表单选择参数，
+> 无需手动填写下面的长提示词。
 
 ## A. 长版｜正式出图
 
