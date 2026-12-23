@@ -1,0 +1,94 @@
+# ============================================================================
+# Origin (OriginLab) classic publication style for Matplotlib
+# ----------------------------------------------------------------------------
+# Core rule:
+#   left / bottom -> true axes, inward major (6 pt) + minor (3 pt) ticks
+#   top / right   -> frame lines only, no ticks, no labels
+#
+# Pair this style with origin_axes() from origin_style.py; the helper creates
+# AutoMinorLocator minor ticks and switches between closed frame, open frame,
+# and "all axes on" modes.
+#
+# Usage:
+#   import matplotlib.pyplot as plt
+#   plt.style.use("origin.mplstyle")        # or use_origin_style()
+#   from origin_style import origin_axes
+# ============================================================================
+
+# ---------- Fonts ----------
+# A comma-separated font.family list enables per-glyph fallback (Matplotlib
+# >= 3.6): Latin text uses the Times family, CJK text falls back to a Song /
+# serif CJK font. On Windows, Times New Roman + SimSun are normally available.
+font.family: Times New Roman, SimSun, STSong, STIXGeneral, DejaVu Serif
+font.serif: Times New Roman, SimSun, STSong, STIXGeneral, DejaVu Serif
+mathtext.fontset: stix
+axes.unicode_minus: False
+
+font.size: 11.5
+axes.labelsize: 12.5
+axes.titlesize: 12.5
+xtick.labelsize: 11
+ytick.labelsize: 11
+legend.fontsize: 11
+
+# ---------- Axes and frame ----------
+axes.edgecolor: black
+axes.linewidth: 1.0
+axes.facecolor: white
+axes.spines.top: True
+axes.spines.right: True
+axes.grid: False
+axes.xmargin: 0.0
+axes.ymargin: 0.0
+axes.autolimit_mode: round_numbers
+axes.formatter.useoffset: False
+# Hex colours omit the leading '#' because '#' starts a comment in mplstyle.
+axes.prop_cycle: cycler('color', ['000000', 'FF0000', '0000FF', '008000', '800080', 'FF8000', '008080', '000080', '808000', '800000'])
+
+# ---------- Ticks ----------
+# Inward ticks; top/right ticks are disabled while the spines stay visible.
+xtick.direction: in
+ytick.direction: in
+xtick.top: False
+ytick.right: False
+xtick.major.size: 6
+xtick.minor.size: 3
+ytick.major.size: 6
+ytick.minor.size: 3
+xtick.major.width: 1.0
+xtick.minor.width: 0.8
+ytick.major.width: 1.0
+ytick.minor.width: 0.8
+xtick.major.pad: 4
+ytick.major.pad: 4
+xtick.minor.visible: True
+ytick.minor.visible: True
+
+# ---------- Lines, markers and bars ----------
+# Default: solid coloured markers (fill = edge = line colour). For hollow,
+# black-edge, halo, half or light-fill symbols use symbol_style() in Python.
+lines.linewidth: 1.2
+lines.markersize: 7.5
+lines.markerfacecolor: auto
+lines.markeredgewidth: 0.8
+lines.markeredgecolor: auto
+scatter.edgecolors: face
+patch.linewidth: 1.0
+errorbar.capsize: 3
+
+# ---------- Legend ----------
+legend.frameon: False
+legend.handlelength: 2.4
+legend.handletextpad: 0.6
+legend.labelspacing: 0.35
+legend.borderaxespad: 0.6
+
+# ---------- Canvas and export ----------
+figure.dpi: 120
+savefig.dpi: 300
+figure.facecolor: white
+savefig.facecolor: white
+savefig.bbox: tight
+savefig.pad_inches: 0.03
+pdf.fonttype: 42
+ps.fonttype: 42
